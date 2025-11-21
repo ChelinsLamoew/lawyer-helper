@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>律函通 - 智能法律文书生成工具</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Noto+Serif+SC:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap');
+
+        :root {
+            --gold-primary: #C9A961;
+            --gold-dark: #A88942;
+            --gold-light: #E5D4A6;
+            --gold-glow: rgba(201, 169, 97, 0.15);
+            --brown-dark: #3E2723;
+            --brown-medium: #5D4037;
+            --brown-light: #8D6E63;
+            --cream: #FAF7F2;
+            --cream-dark: #F5EFE6;
+            --text-primary: #2C1810;
+            --text-secondary: #6D5D52;
+            --text-light: #9E8F82;
+            --success-color: #7E924A;
+            --warning-color: #D4A356;
+            --error-color: #B8524D;
+            --shadow-soft: 0 4px 20px rgba(62, 39, 35, 0.08);
+            --shadow-medium: 0 8px 30px rgba(62, 39, 35, 0.12);
+            --shadow-strong: 0 12px 40px rgba(62, 39, 35, 0.18);
+            --font-serif: 'Noto Serif SC', 'Cormorant Garamond', serif;
+            --font-sans: 'Inter', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background: linear-gradient(135deg, #F5EFE6 0%, #E8DCC8 100%);
+            margin: 0;
+            padding: 40px 20px;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            color: var(--text-primary);
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: 
+                radial-gradient(circle at 20% 30%, rgba(201, 169, 97, 0.03) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(201, 169, 97, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .main-container {
+            width: 100%;
+            max-width: 1000px;
+            background: linear-gradient(to bottom, #FDFCFA 0%, #FAF7F2 100%);
+            border-radius: 20px;
+            box-shadow: var(--shadow-strong);
+            overflow: hidden;
+            position: relative;
+            z-index: 1;
+            border: 1px solid rgba(201, 169, 97, 0.2);
+        }
+
+        .main-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 6px;
+            background: linear-gradient(90deg, 
+                var(--gold-dark) 0%, 
+                var(--gold-primary) 25%, 
+                var(--gold-light) 50%, 
+                var(--gold-primary) 75%, 
+                var(--gold-dark) 100%);
+            box-shadow: 0 2px 8px rgba(201, 169, 97, 0.3);
+        }
+
+        header {
+            padding: 40px 50px 30px;
+            background: linear-gradient(135deg, rgba(62, 39, 35, 0.02) 0%, rgba(201, 169, 97, 0.03) 100%);
+            border-bottom: 2px solid rgba(201, 169, 97, 0.15);
+            position: relative;
+        }
+
+        header::after {
+            content: '⚖';
+            position: absolute;
+            right: 50px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 48px;
+            opacity: 0.08;
+            color: var(--gold-primary);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 32px;
+            font-weight: 700;
+            font-family: var(--font-serif);
+            background: linear-gradient(135deg, var(--gold-dark) 0%, var(--gold-primary) 50%, var(--gold-light) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 2px;
+            position: relative;
+            display: inline-block;
+        }
+
+        header h1::after {
+            content: '';
+            position: absolute;
+            bottom: -8px;
+            left: 0;
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, var(--gold-primary), transparent);
+            border-radius: 2px;
+        }
+
+        header p {
+            margin: 12px 0 0;
+            color: var(--text-secondary);
+            font-size: 15px;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        .stepper {
+            display: flex;
+            justify-content: space-around;
+            padding: 35px 50px;
+            background: linear-gradient(to bottom, rgba(250, 247, 242, 0.5), rgba(255, 255, 255, 0.8));
+            position: relative;
+        }
+
+        .stepper::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50px;
+            right: 50px;
+            height: 1px;
+            background: linear-gradient(90deg, 
+                transparent 0%, 
+                rgba(201, 169, 97, 0.3) 20%, 
+                rgba(201, 169, 97, 0.3) 80%, 
+                transparent 100%);
+        }
+
+        .step-indicator {
+            display: flex;
+            align-items: center;
+            flex-direction: column;
+            gap: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-light);
+            position: relative;
+            flex: 1;
+            letter-spacing: 0.5px;
+        }
+
+        .step-indicator .icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #FFFFFF 0%, var(--cream) 100%);
+            border: 2px solid rgba(201, 169, 97, 0.2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 700;
+            font-size: 16px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            position: relative;
+            z-index: 2;
+        }
+
+        .step-indicator.active .icon {
+            background: linear-gradient(135deg, var(--gold-primary) 0%, var(--gold-dark) 100%);
+            border-color: var(--gold-primary);
+            color: white;
+            box-shadow: 0 4px 16px rgba(201, 169, 97, 0.4), 0 0 0 4px var(--gold-glow);
+            transform: scale(1.1);
+        }
+
+        .step-indicator.completed .icon {
+            background: linear-gradient(135deg, var(--success-color) 0%, #6B7F3C 100%);
+            border-color: var(--success-color);
+            color: white;
+            box-shadow: 0 2px 12px rgba(126, 146, 74, 0.3);
+        }
+
+        .step-indicator.active span,
+        .step-indicator.completed span {
+            color: var(--gold-dark);
+            font-weight: 700;
+        }
+
+        .step-indicator:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            top: 22px;
+            left: calc(50% + 30px);
+            width: calc(100% - 60px);
+            height: 2px;
+            background: linear-gradient(90deg, 
+                rgba(201, 169, 97, 0.15) 0%, 
+                rgba(201, 169, 97, 0.25) 50%, 
+                rgba(201, 169, 97, 0.15) 100%);
+            z-index: 1;
+        }
+        
+        .step-indicator.completed:not(:last-child)::after {
+            background: linear-gradient(90deg, 
+                var(--success-color) 0%, 
+                rgba(126, 146, 74, 0.6) 100%);
+        }
+
+        .content-wrapper {
+            padding: 45px 50px 50px;
+        }
+
+        .step-content {
+            display: none;
+            animation: fadeIn 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .step-content.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { 
+                opacity: 0; 
+                transform: translateY(20px); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0); 
+            }
+        }
+
+        h2 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-top: 0;
+            margin-bottom: 8px;
+            font-family: var(--font-serif);
+            color: var(--brown-dark);
+            position: relative;
+            display: inline-block;
+        }
+
+        h2::before {
+            content: '';
+            position: absolute;
+            left: -15px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 4px;
+            height: 24px;
+            background: linear-gradient(180deg, var(--gold-primary), var(--gold-dark));
+            border-radius: 2px;
+        }
+        
+        .description {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 35px;
+            line-height: 1.7;
+            padding-left: 0;
+        }
+        
+        .upload-area {
+            border: 2px dashed rgba(201, 169, 97, 0.3);
+            border-radius: 16px;
+            padding: 50px 40px;
+            text-align: center;
+            background: linear-gradient(135deg, 
+                rgba(250, 247, 242, 0.5) 0%, 
+                rgba(245, 239, 230, 0.3) 100%);
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-area::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at center, var(--gold-glow) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .upload-area:hover {
+            border-color: var(--gold-primary);
+            background: linear-gradient(135deg, 
+                rgba(201, 169, 97, 0.08) 0%, 
+                rgba(229, 212, 166, 0.12) 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(201, 169, 97, 0.15);
+        }
+
+        .upload-area:hover::before {
+            opacity: 1;
+        }
+
+        .upload-area .upload-icon {
+            font-size: 48px;
+            margin-bottom: 5px;
+            filter: grayscale(20%);
+            transition: all 0.3s ease;
+        }
+
+        .upload-area:hover .upload-icon {
+            transform: scale(1.1);
+            filter: grayscale(0%);
+        }
+
+        .upload-area p {
+            margin: 15px 0 8px;
+            font-size: 17px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+        
+        .upload-area span {
+            font-size: 13px;
+            color: var(--text-light);
+        }
+        
+        .file-info {
+            display: none;
+            margin-top: 25px;
+            padding: 18px 24px;
+            background: linear-gradient(135deg, rgba(201, 169, 97, 0.08) 0%, rgba(229, 212, 166, 0.06) 100%);
+            border: 1px solid rgba(201, 169, 97, 0.25);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 14px;
+            box-shadow: 0 2px 8px rgba(201, 169, 97, 0.08);
+        }
+        
+        .file-info .file-name {
+            font-weight: 600;
+            color: var(--brown-dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .file-info .file-name::before {
+            content: '✓';
+            display: inline-block;
+            width: 22px;
+            height: 22px;
+            background: linear-gradient(135deg, var(--success-color), #6B7F3C);
+            color: white;
+            border-radius: 50%;
+            font-size: 12px;
+            line-height: 22px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .file-info .remove-file {
+            cursor: pointer;
+            color: var(--error-color);
+            font-weight: bold;
+            padding: 4px 8px;
+            font-size: 20px;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+        }
+
+        .file-info .remove-file:hover {
+            background-color: rgba(184, 82, 77, 0.1);
+        }
+        
+        .variable-tip {
+            margin-top: 25px;
+            padding: 18px 22px;
+            background: linear-gradient(135deg, #FFFCF5 0%, #FFF9ED 100%);
+            border-left: 4px solid var(--warning-color);
+            border-radius: 8px;
+            font-size: 14px;
+            line-height: 1.7;
+            color: var(--brown-medium);
+            box-shadow: 0 2px 8px rgba(212, 163, 86, 0.08);
+        }
+
+        .variable-tip strong {
+            color: var(--gold-dark);
+            font-weight: 700;
+        }
+        
+        .variable-tip code {
+            background: linear-gradient(135deg, rgba(201, 169, 97, 0.15), rgba(212, 163, 86, 0.12));
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-weight: 600;
+            font-family: 'Courier New', monospace;
+            color: var(--gold-dark);
+            border: 1px solid rgba(201, 169, 97, 0.2);
+        }
+        
+        .navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 45px;
+            padding-top: 30px;
+            border-top: 2px solid rgba(201, 169, 97, 0.1);
+        }
+
+        .btn {
+            padding: 14px 32px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            letter-spacing: 0.5px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transform: translate(-50%, -50%);
+            transition: width 0.6s, height 0.6s;
+        }
+
+        .btn:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .btn.primary {
+            background: linear-gradient(135deg, var(--gold-primary) 0%, var(--gold-dark) 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(201, 169, 97, 0.3);
+        }
+        
+        .btn.primary:hover {
+            box-shadow: 0 6px 20px rgba(201, 169, 97, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .btn.primary:active {
+            transform: translateY(0);
+        }
+        
+        .btn.secondary {
+            background: linear-gradient(135deg, #FFFFFF 0%, var(--cream-dark) 100%);
+            color: var(--brown-dark);
+            border: 1px solid rgba(201, 169, 97, 0.25);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+        
+        .btn.secondary:hover {
+            background: linear-gradient(135deg, var(--cream-dark) 0%, var(--cream) 100%);
+            border-color: var(--gold-primary);
+            box-shadow: 0 4px 12px rgba(201, 169, 97, 0.2);
+        }
+
+        .btn:disabled {
+            background: linear-gradient(135deg, #E8E4DB 0%, #D5D0C5 100%);
+            color: var(--text-light);
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        .btn:disabled:hover {
+            transform: none;
+        }
+        
+        #prev-btn {
+            display: none;
+        }
+        
+        .mapping-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            margin-top: 25px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 12px rgba(62, 39, 35, 0.06);
+        }
+        
+        .mapping-table th, .mapping-table td {
+            padding: 16px 20px;
+            text-align: left;
+            font-size: 14px;
+            border-bottom: 1px solid rgba(201, 169, 97, 0.1);
+        }
+        
+        .mapping-table th {
+            background: linear-gradient(135deg, var(--gold-primary) 0%, var(--gold-dark) 100%);
+            color: white;
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 12px;
+            letter-spacing: 1px;
+        }
+
+        .mapping-table th:first-child {
+            border-top-left-radius: 12px;
+        }
+
+        .mapping-table th:last-child {
+            border-top-right-radius: 12px;
+        }
+
+        .mapping-table tbody tr {
+            background-color: white;
+            transition: all 0.3s ease;
+        }
+
+        .mapping-table tbody tr:hover {
+            background: linear-gradient(135deg, rgba(201, 169, 97, 0.04) 0%, rgba(229, 212, 166, 0.06) 100%);
+        }
+
+        .mapping-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .mapping-table .status-icon {
+            font-size: 16px;
+            vertical-align: middle;
+            margin-right: 8px;
+        }
+        
+        .status-icon.success { 
+            color: var(--success-color);
+            filter: drop-shadow(0 0 2px rgba(126, 146, 74, 0.3));
+        }
+        .status-icon.warning { 
+            color: var(--warning-color);
+            filter: drop-shadow(0 0 2px rgba(212, 163, 86, 0.3));
+        }
+        
+        .mapping-table select {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: 1px solid rgba(201, 169, 97, 0.25);
+            background-color: white;
+            font-size: 14px;
+            color: var(--text-primary);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: var(--font-sans);
+        }
+
+        .mapping-table select:hover {
+            border-color: var(--gold-primary);
+        }
+
+        .mapping-table select:focus {
+            outline: none;
+            border-color: var(--gold-primary);
+            box-shadow: 0 0 0 3px var(--gold-glow);
+        }
+
+        .mapping-table code {
+            background: linear-gradient(135deg, rgba(201, 169, 97, 0.1), rgba(229, 212, 166, 0.08));
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            color: var(--gold-dark);
+            font-weight: 600;
+            border: 1px solid rgba(201, 169, 97, 0.2);
+        }
+        
+        .preview-pane {
+            margin-top: 35px;
+            border: 2px solid rgba(201, 169, 97, 0.2);
+            border-radius: 12px;
+            padding: 0;
+            overflow: hidden;
+            background: white;
+            box-shadow: var(--shadow-soft);
+        }
+        
+        .preview-pane h3 {
+            margin: 0;
+            padding: 18px 24px;
+            font-size: 16px;
+            font-weight: 700;
+            background: linear-gradient(135deg, rgba(201, 169, 97, 0.08) 0%, rgba(229, 212, 166, 0.05) 100%);
+            color: var(--brown-dark);
+            border-bottom: 1px solid rgba(201, 169, 97, 0.15);
+            font-family: var(--font-serif);
+        }
+        
+        .preview-content {
+            background: linear-gradient(to bottom, #FDFCFA 0%, #FAF7F2 100%);
+            padding: 28px;
+            font-family: var(--font-serif);
+            font-size: 14px;
+            line-height: 1.9;
+            color: var(--text-primary);
+            white-space: pre-wrap;
+            min-height: 200px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .preview-content::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .preview-content::-webkit-scrollbar-track {
+            background: rgba(201, 169, 97, 0.05);
+            border-radius: 4px;
+        }
+
+        .preview-content::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, var(--gold-primary), var(--gold-dark));
+            border-radius: 4px;
+        }
+        
+        .generation-container {
+            text-align: center;
+            padding: 60px 40px;
+        }
+        
+        .generation-container .icon {
+            font-size: 72px;
+            margin-bottom: 25px;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.1));
+        }
+        
+        .generation-container.processing .icon {
+            animation: spin 2s linear infinite;
+        }
+        
+        .generation-container.completed .icon {
+            animation: bounce 0.6s ease-out;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        .generation-container h2 {
+            font-size: 26px;
+            font-family: var(--font-serif);
+            margin-bottom: 12px;
+        }
+
+        .generation-container h2::before {
+            display: none;
+        }
+
+        .generation-container .description {
+            font-size: 15px;
+            margin-bottom: 25px;
+        }
+
+        .progress-bar {
+            width: 85%;
+            margin: 30px auto;
+            height: 10px;
+            background: linear-gradient(90deg, 
+                rgba(201, 169, 97, 0.1) 0%, 
+                rgba(229, 212, 166, 0.15) 100%);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .progress-bar-inner {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, var(--gold-primary) 0%, var(--gold-dark) 100%);
+            transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 10px rgba(201, 169, 97, 0.5);
+            border-radius: 10px;
+        }
+        
+        #download-btn { 
+            display: none;
+            font-size: 16px;
+            padding: 16px 48px;
+            margin-top: 15px;
+        }
+        
+        #start-over-btn { 
+            display: none; 
+        }
+        
+        input[type="file"] { 
+            display: none; 
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 20px 15px;
+            }
+
+            .main-container {
+                border-radius: 16px;
+            }
+
+            header, .content-wrapper {
+                padding-left: 30px;
+                padding-right: 30px;
+            }
+
+            .stepper {
+                padding-left: 20px;
+                padding-right: 20px;
+            }
+
+            header h1 {
+                font-size: 26px;
+            }
+
+            h2 {
+                font-size: 20px;
+            }
+
+            .step-indicator span {
+                font-size: 11px;
+            }
+
+            .step-indicator .icon {
+                width: 38px;
+                height: 38px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="main-container">
+        <header>
+            <h1>律函通 Legal Letter Flow</h1>
+            <p>智能法律文书生成工具</p>
+        </header>
+
+        <div class="stepper">
+            <div id="step-indicator-1" class="step-indicator active">
+                <div class="icon">1</div>
+                <span>上传模板</span>
+            </div>
+            <div id="step-indicator-2" class="step-indicator">
+                <div class="icon">2</div>
+                <span>上传数据</span>
+            </div>
+            <div id="step-indicator-3" class="step-indicator">
+                <div class="icon">3</div>
+                <span>预览与匹配</span>
+            </div>
+            <div id="step-indicator-4" class="step-indicator">
+                <div class="icon">4</div>
+                <span>生成文件</span>
+            </div>
+        </div>
+
+        <div class="content-wrapper">
+            <!-- Step 1: Upload Template -->
+            <div id="step-content-1" class="step-content active">
+                <h2>第一步：上传文书模板</h2>
+                <p class="description">请上传包含占位符变量的 Word 文档 (.docx)。系统将根据这些变量批量替换内容。</p>
+                
+                <input type="file" id="template-upload-input" accept=".docx">
+                <div class="upload-area" id="template-upload-area">
+                    <div class="upload-icon">📄</div>
+                    <p>点击或拖拽文件到此区域</p>
+                    <span>仅支持 .docx 格式</span>
+                </div>
+                
+                <div class="file-info" id="template-file-info">
+                    <span class="file-name">template.docx</span>
+                    <span class="remove-file" id="remove-template">×</span>
+                </div>
+
+                <div class="variable-tip">
+                    <strong>提示：</strong> 请在您的 .docx 模板中使用双大括号来标记变量，例如：<code>{{公司名称}}</code> 或 <code>{{欠款金额}}</code>。
+                </div>
+            </div>
+
+            <!-- Step 2: Upload Data -->
+            <div id="step-content-2" class="step-content">
+                <h2>第二步：上传数据表格</h2>
+                <p class="description">请上传包含替换内容的数据表 (.xlsx 或 .csv)。表格的第一行应为与模板变量对应的标题。</p>
+
+                <input type="file" id="data-upload-input" accept=".xlsx, .csv">
+                 <div class="upload-area" id="data-upload-area">
+                    <div class="upload-icon">📊</div>
+                    <p>点击或拖拽文件到此区域</p>
+                    <span>支持 .xlsx 和 .csv 格式</span>
+                </div>
+
+                <div class="file-info" id="data-file-info">
+                     <span class="file-name">data.xlsx</span>
+                     <span class="remove-file" id="remove-data">×</span>
+                </div>
+                
+                <div class="variable-tip">
+                    <strong>提示：</strong> 为获得最佳匹配效果，建议表格的列标题与模板中的变量名完全一致（无需大括号）。
+                </div>
+            </div>
+
+            <!-- Step 3: Preview & Map -->
+            <div id="step-content-3" class="step-content">
+                <h2>第三步：变量匹配与预览</h2>
+                <p class="description">请检查模板变量与数据表列的匹配关系。系统已自动匹配名称相同的项目，您可以手动调整不匹配的项。</p>
+                
+                <table class="mapping-table">
+                    <thead>
+                        <tr>
+                            <th>模板变量</th>
+                            <th>数据表列 (请选择)</th>
+                            <th>状态</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- This will be dynamically populated by JavaScript -->
+                    </tbody>
+                </table>
+                
+                <div class="preview-pane">
+                    <h3>内容预览 (基于数据表第一行)</h3>
+                    <div class="preview-content">
+                       <!-- This will be dynamically populated -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 4: Generate -->
+            <div id="step-content-4" class="step-content">
+                <div id="processing-view" class="generation-container processing">
+                     <div class="icon">⚙️</div>
+                     <h2>正在为您生成文书...</h2>
+                     <p class="description">共 <span id="generation-count"></span> 份文件，这可能需要一点时间。</p>
+                     <div class="progress-bar">
+                         <div class="progress-bar-inner" id="progress-bar"></div>
+                     </div>
+                </div>
+                
+                <div id="completed-view" class="generation-container completed" style="display: none;">
+                    <div class="icon">✅</div>
+                    <h2>生成完毕！</h2>
+                    <p class="description">已成功为您生成 <span id="completed-count"></span> 份法律文书，并打包为 ZIP 文件。</p>
+                    <button class="btn primary" id="download-btn" style="display: inline-block; padding: 15px 40px; font-size: 18px;">立即下载 (.zip)</button>
+                </div>
+            </div>
+
+            <div class="navigation-buttons">
+                <button class="btn secondary" id="prev-btn">上一步</button>
+                <button class="btn primary" id="next-btn" disabled>下一步</button>
+                <button class="btn secondary" id="start-over-btn">重新开始</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            let currentStep = 1;
+            const totalSteps = 4;
+
+            const nextBtn = document.getElementById('next-btn');
+            const prevBtn = document.getElementById('prev-btn');
+            const startOverBtn = document.getElementById('start-over-btn');
+
+            const files = {
+                template: null,
+                data: null
+            };
+            
+            let serverData = {
+                template_variables: [],
+                data_columns: [],
+                data_row_count: 0
+            };
+
+            function updateUI() {
+                for (let i = 1; i <= totalSteps; i++) {
+                    const indicator = document.getElementById(`step-indicator-${i}`);
+                    const content = document.getElementById(`step-content-${i}`);
+                    indicator.classList.remove('active', 'completed');
+                    content.classList.remove('active');
+
+                    if (i < currentStep) {
+                        indicator.classList.add('completed');
+                        indicator.querySelector('.icon').innerHTML = '✓';
+                    } else if (i === currentStep) {
+                        indicator.classList.add('active');
+                        content.classList.add('active');
+                        indicator.querySelector('.icon').innerHTML = i;
+                    } else {
+                        indicator.querySelector('.icon').innerHTML = i;
+                    }
+                }
+
+                prevBtn.style.display = (currentStep > 1 && currentStep < totalSteps) ? 'block' : 'none';
+                nextBtn.style.display = currentStep < totalSteps ? 'block' : 'none';
+                startOverBtn.style.display = currentStep === totalSteps ? 'block' : 'none';
+                
+                validateStep();
+            }
+            
+            function validateStep() {
+                let isStepValid = false;
+                switch(currentStep) {
+                    case 1:
+                        isStepValid = !!files.template;
+                        break;
+                    case 2:
+                        isStepValid = !!files.data;
+                        break;
+                    case 3:
+                        const selects = document.querySelectorAll('#step-content-3 select');
+                        isStepValid = Array.from(selects).every(s => s.value !== "");
+                        break;
+                    default:
+                        isStepValid = true;
+                }
+                nextBtn.disabled = !isStepValid;
+            }
+
+            function handleFileUpload(type, file) {
+                files[type] = file;
+                const infoEl = document.getElementById(`${type}-file-info`);
+                const areaEl = document.getElementById(`${type}-upload-area`);
+                infoEl.querySelector('.file-name').textContent = file.name;
+                infoEl.style.display = 'flex';
+                areaEl.style.display = 'none';
+                validateStep();
+            }
+
+            function handleFileRemove(type) {
+                files[type] = null;
+                const infoEl = document.getElementById(`${type}-file-info`);
+                const areaEl = document.getElementById(`${type}-upload-area`);
+                const inputEl = document.getElementById(`${type}-upload-input`);
+                infoEl.style.display = 'none';
+                areaEl.style.display = 'block';
+                inputEl.value = ''; 
+                validateStep();
+            }
+            
+            async function goToStep3() {
+                if (!files.template || !files.data) return;
+
+                const formData = new FormData();
+                formData.append('template', files.template);
+                formData.append('data', files.data);
+                
+                nextBtn.disabled = true;
+                nextBtn.textContent = '正在解析...';
+
+                try {
+                    const response = await fetch('/api/process', {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    if (!response.ok) {
+                        const errorData = await response.json();
+                        throw new Error(errorData.error || '文件解析失败');
+                    }
+
+                    serverData = await response.json();
+                    document.getElementById('generation-count').textContent = serverData.data_row_count;
+                    document.getElementById('completed-count').textContent = serverData.data_row_count;
+
+                    populateMappingTable();
+                    currentStep++;
+                    updateUI();
+
+                } catch (error) {
+                    alert(`错误: ${error.message}`);
+                } finally {
+                    nextBtn.disabled = false;
+                    nextBtn.textContent = '下一步';
+                }
+            }
+
+            function getMappings() {
+                const mappings = {};
+                const selects = document.querySelectorAll('#step-content-3 select');
+                selects.forEach(s => {
+                    const variable = s.getAttribute('data-variable');
+                    if (variable && s.value) {
+                        mappings[variable] = s.value;
+                    }
+                });
+                return mappings;
+            }
+
+            async function updatePreview() {
+                const previewContent = document.querySelector('.preview-content');
+                previewContent.textContent = '正在生成预览...';
+
+                const mappings = getMappings();
+                const allVariablesMapped = Object.keys(mappings).length === serverData.template_variables.length && Object.values(mappings).every(v => v !== '');
+
+                if (!allVariablesMapped) {
+                    previewContent.textContent = '请完成所有变量匹配以生成预览。';
+                    return;
+                }
+
+                const formData = new FormData();
+                formData.append('template', files.template);
+                formData.append('data', files.data);
+                formData.append('mappings', JSON.stringify(mappings));
+
+                try {
+                    const response = await fetch('/api/preview', { method: 'POST', body: formData });
+                    const data = await response.json();
+                    if (response.ok) {
+                        previewContent.textContent = data.preview_text;
+                    } else {
+                        throw new Error(data.error || '未知预览错误');
+                    }
+                } catch (error) {
+                    previewContent.innerHTML = `<span style="color:red;">预览失败: ${error.message}</span>`;
+                }
+            }
+
+            function populateMappingTable() {
+                const tableBody = document.querySelector('.mapping-table tbody');
+                tableBody.innerHTML = '';
+                
+                const dataColumns = serverData.data_columns;
+                const optionsHtml = `<option value="">-- 请选择 --</option>` + dataColumns.map(col => `<option value="${col}">${col}</option>`).join('');
+
+                serverData.template_variables.forEach(variable => {
+                    const row = document.createElement('tr');
+                    const autoSelectedColumn = dataColumns.find(col => col === variable);
+
+                    row.innerHTML = `
+                        <td><code>{{${variable}}}</code></td>
+                        <td><select data-variable="${variable}">${optionsHtml}</select></td>
+                        <td class="status-cell"><span class="status-icon warning">!</span> 需要手动匹配</td>
+                    `;
+                    
+                    const select = row.querySelector('select');
+                    if(autoSelectedColumn) {
+                        select.value = autoSelectedColumn;
+                        row.querySelector('.status-cell').innerHTML = `<span class="status-icon success">✓</span> 自动匹配`;
+                    }
+                    
+                    select.addEventListener('change', () => {
+                        const statusCell = row.querySelector('.status-cell');
+                        if (select.value) {
+                            statusCell.innerHTML = `<span class="status-icon success">✓</span> 已匹配`;
+                        } else {
+                            statusCell.innerHTML = `<span class="status-icon warning">!</span> 需要手动匹配`;
+                        }
+                        validateStep();
+                        updatePreview();
+                    });
+                    
+                    tableBody.appendChild(row);
+                });
+                validateStep();
+                updatePreview();
+            }
+
+            nextBtn.addEventListener('click', () => {
+                if (currentStep === 2) {
+                    goToStep3();
+                } else if (currentStep === 3) { // From step 3 to 4
+                    currentStep++;
+                    updateUI();
+                    runGenerationProcess();
+                } else if (currentStep < totalSteps) {
+                    currentStep++;
+                    updateUI();
+                }
+            });
+
+            prevBtn.addEventListener('click', () => {
+                if (currentStep > 1) {
+                    currentStep--;
+                    updateUI();
+                }
+            });
+            
+            startOverBtn.addEventListener('click', () => {
+                location.reload();
+            });
+
+            ['template', 'data'].forEach(type => {
+                const uploadArea = document.getElementById(`${type}-upload-area`);
+                const input = document.getElementById(`${type}-upload-input`);
+                const removeBtn = document.getElementById(`remove-${type}`);
+
+                uploadArea.addEventListener('click', () => input.click());
+                input.addEventListener('change', (e) => {
+                    if (e.target.files.length > 0) {
+                        handleFileUpload(type, e.target.files[0]);
+                    }
+                });
+                removeBtn.addEventListener('click', () => handleFileRemove(type));
+                
+                uploadArea.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    uploadArea.style.borderColor = 'var(--primary-color)';
+                });
+                uploadArea.addEventListener('dragleave', (e) => {
+                    e.preventDefault();
+                    uploadArea.style.borderColor = 'var(--border-color)';
+                });
+                uploadArea.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    uploadArea.style.borderColor = 'var(--border-color)';
+                    if (e.dataTransfer.files.length > 0) {
+                        input.files = e.dataTransfer.files;
+                        handleFileUpload(type, e.dataTransfer.files[0]);
+                    }
+                });
+            });
+
+            async function runGenerationProcess() {
+                const processingView = document.getElementById('processing-view');
+                const completedView = document.getElementById('completed-view');
+                const downloadBtn = document.getElementById('download-btn');
+                const progressBar = document.getElementById('progress-bar');
+
+                processingView.style.display = 'block';
+                completedView.style.display = 'none';
+                progressBar.style.width = '10%'; // Initial progress
+                
+                const mappings = getMappings();
+                const formData = new FormData();
+                formData.append('template', files.template);
+                formData.append('data', files.data);
+                formData.append('mappings', JSON.stringify(mappings));
+
+                try {
+                    // A simple progress simulation
+                    progressBar.style.width = '50%';
+
+                    const response = await fetch('/api/generate', {
+                        method: 'POST',
+                        body: formData,
+                    });
+
+                    if (!response.ok) {
+                        const errData = await response.json();
+                        throw new Error(errData.error || '未知错误');
+                    }
+                    
+                    progressBar.style.width = '100%';
+
+                    const blob = await response.blob();
+                    const downloadUrl = window.URL.createObjectURL(blob);
+                    
+                    setTimeout(() => {
+                        processingView.style.display = 'none';
+                        completedView.style.display = 'block';
+
+                        downloadBtn.onclick = () => {
+                            const a = document.createElement('a');
+                            a.style.display = 'none';
+                            a.href = downloadUrl;
+                            const disposition = response.headers.get('Content-Disposition');
+                            let filename = 'generated_documents.zip';
+                            if (disposition && disposition.indexOf('attachment') !== -1) {
+                                const filenameRegex = /filename[^;=\n]*=((['\"])(.*?)\2|[^;\n]*)/;
+                                const matches = filenameRegex.exec(disposition);
+                                if (matches != null && matches[3]) { 
+                                    filename = matches[3];
+                                } 
+                            }
+                            a.download = filename;
+                            document.body.appendChild(a);
+                            a.click();
+                            document.body.removeChild(a);
+                            window.URL.revokeObjectURL(downloadUrl);
+                        };
+                    }, 500);
+
+                } catch (error) {
+                    alert(`生成失败: ${error.message}`);
+                    currentStep = 3; 
+                    updateUI();
+                }
+            }
+
+            // Initial call
+            updateUI();
+        });
+    </script>
+</body>
+</html>
